@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Radiopatrulha PMMG — Lucas</title>
+  <style>
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:#0f172a;color:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+    .card{background:#1e293b;padding:20px;border-radius:12px;max-width:600px;width:100%;box-shadow:0 6px 20px rgba(0,0,0,0.4)}
+    h1{text-align:center;margin-bottom:20px;color:#38bdf8}
+    .question{font-size:18px;margin-bottom:12px}
+    .answers{display:grid;gap:8px;margin-bottom:16px}
+    button{padding:10px 16px;border:none;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:600;cursor:pointer}
+    button:hover{opacity:.9}
+    .answer{padding:8px;border-radius:8px;background:#334155;cursor:pointer;transition:background 0.3s, transform 0.2s}
+    .answer:hover{background:#475569;transform:scale(1.02)}
+    .answer.selected{outline:2px solid #38bdf8}
+    .answer.correct{background:#14532d !important;outline:2px solid #22c55e}
+    .answer.wrong{background:#7f1d1d !important;outline:2px solid #ef4444}
+    .answer.locked{pointer-events:none;opacity:0.85}
+    #feedback{margin-top:20px;padding:12px;border-radius:8px;background:#0f172a;font-size:15px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Quiz Radiopatrulha PMMG</h1>
+    <div id="quiz">
+      <div id="question" class="question"></div>
+      <div id="answers" class="answers"></div>
+      <button id="next">Próxima</button>
+      <div id="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+  const QUESTIONS = [
+    {q:"Em que ano foi criada a Radiopratrulha PMMG?",answers:["1965","1972","1980","1990"],correct:1,explain:"A Radiopatrulha PMMG foi criada em 1972."},
+    {q:"Qual era o modelo do primeiro veículo usado?",answers:["Chevrolet Opala","Volkswagen Fusca","Fiat Uno","Jeep Willys"],correct:1,explain:"O primeiro veículo foi o Volkswagen Fusca."},
+    {q:"Qual é o padrão de comunicação digital usado hoje?",answers:["TETRA","P25 Fase 1","P25 Fase 2","NXDN"],correct:2,explain:"Atualmente a PMMG utiliza o padrão P25 Fase 2."},
+    {q:"Quantas horas por dia funciona o CICC?",answers:["12 horas","18 horas","24 horas","8 horas"],correct:2,explain:"O CICC funciona 24 horas por dia."},
+    {q:"Qual colete balístico a PMMG utiliza?",answers:["Nível I","Nível II","Nível II-A ou IIIA","Nível IV"],correct:2,explain:"A PMMG utiliza coletes nível II-A ou IIIA."},
+    {q:"Quantas aeronaves a COMAVE opera?",answers:["10","14","19","22"],correct:2,explain:"A COMAVE opera 19 aeronaves — 10 helicópteros e 9 aviões."}
+  ];
+
+  let current = 0;
+  let score = 0;
+  const qEl = document.getElementById('question');
+  const ansEl = document.getElementById('answers');
+  const feedback = document.getElementById('feedback');
+  const nextBtn = document.getElementById('next');
+  let locked = false;
+
+  function loadQuestion(){
+    const q = QUESTIONS[current];
+    qEl.textContent = q.q;
+    ansEl.innerHTML = '';
+    q.answers.forEach((a,i)=>{
+      const div = document.createElement('div');
+      div.className='answer';
+      div.textContent=a;
+      div.onclick=()=>selectAnswer(i, div);
+      ansEl.appendChild(div);
+    });
+    feedback.textContent='';
+    locked=false;
+  }
+
+  function selectAnswer(i, element){
+    if(locked) return;
+    const q = QUESTIONS[current];
+    const all = document.querySelectorAll('.answer');
+    locked=true;
+    all.forEach(a=>a.classList.add('locked'));
+    if(i===q.correct){
+      score++;
+      element.classList.add('correct');
+      feedback.innerHTML = `<span style='color:#22c55e'>Correto!</span> ${q.explain}`;
+    } else {
+      element.classList.add('wrong');
+      all[q.correct].classList.add('correct');
+      feedback.innerHTML = `<span style='color:#ef4444'>Errado.</span> ${q.explain}`;
+    }
+  }
+
+  nextBtn.onclick=()=>{
+    current++;
+    if(current<QUESTIONS.length){loadQuestion();}
+    else showResult();
+  }
+
+  function showResult(){
+    qEl.textContent = `Você acertou ${score} de ${QUESTIONS.length} perguntas.`;
+    ansEl.innerHTML='';
+    feedback.innerHTML='Quiz concluído!';
+    nextBtn.style.display='none';
+  }
+
+  loadQuestion();
+  </script>
+</body>
+</html>
